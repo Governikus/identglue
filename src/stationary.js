@@ -72,33 +72,40 @@ export async function getStationaryStatus() {
   }
 
   const url = getClientURL({ action: "status", json: true, mobile: false });
-  const permissionState = await getLocalNetworkAccessPermissionState();
 
   try {
     const res = await fetch(url);
 
-    if (res.status !== 200) {
+    if (res.status === 200) {
+      const details = await res.json().then(
+        (json) => parseResponse(json),
+        () => null
+      );
+      return produceStatus("available", details);
+    }
+
+    return produceStatus("unavailable", null);
+  } catch (err) {
+    if (isSafari()) {
+      return produceStatus("safari", null);
+    }
+
+    const permissionState = await getLocalNetworkAccessPermissionState();
+
+    if (permissionState === "granted") {
       return produceStatus("unavailable", null);
     }
 
-    const details = await res.json().then(
-      (json) => parseResponse(json),
-      () => null
-    );
-    return produceStatus("available", details);
-  } catch (err) {
-    if (permissionState === "prompt") {
-      return produceStatus("prompt", null);
-    }
-    if (permissionState === "denied") {
-      return produceStatus("blocked", null);
-    }
     if (permissionState === "unsupported") {
       return produceStatus("unknown", null);
     }
 
-    if (isSafari()) {
-      return produceStatus("safari", null);
+    if (permissionState === "prompt") {
+      return produceStatus("prompt", null);
+    }
+
+    if (err instanceof TypeError || permissionState === "denied") {
+      return produceStatus("blocked", null);
     }
 
     return produceStatus("unavailable", null);
@@ -115,8 +122,8 @@ async function getLocalNetworkAccessPermissionState() {
       // @ts-ignore
       name: "local-network-access",
     });
-    return result.state;
-  } catch (e) {
+    return result.state; // "granted" | "denied" | "prompt"
+  } catch {
     return "unsupported";
   }
 }

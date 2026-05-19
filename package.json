@@ -1,6 +1,6 @@
 {
   "name": "@ausweisapp2/identglue",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "This library allows webpages to integrate seamlessly with the German eID system. It provides client-side helpers to detect or open an eID client and start an identification process from the browser.",
   "files": [
     "dist"
@@ -48,7 +48,7 @@
     "eslint-config-prettier": "^8.6.0",
     "jasmine-ajax": "^4.0.0",
     "jasmine-core": "^3.99.1",
-    "karma": "^6.4.1",
+    "karma": "^6.4.4",
     "karma-chrome-launcher": "^3.1.1",
     "karma-coverage": "^2.2.0",
     "karma-firefox-launcher": "^2.1.2",
@@ -62,7 +62,8 @@
     "whatwg-fetch": "^3.6.2"
   },
   "overrides": {
-    "serialize-javascript": "^7.0.5",
+    "serialize-javascript": "^7.0.4",
+    "ws": "^8.18.0",
     "on-headers": "^1.1.0"
   },
   "browserslist": [
