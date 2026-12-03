@@ -6,26 +6,38 @@
  * @returns {boolean}
  */
 export function isMobile() {
-  if (navigator.userAgentData && "mobile" in navigator.userAgentData) {
-    return navigator.userAgentData.mobile;
-  }
+  const ua = navigator.userAgent || navigator.vendor || window.opera || "";
 
-  const ua = navigator.userAgent || navigator.vendor || window.opera;
-  if (
-    /android|iphone|ipod|ipad|mobile|blackberry|iemobile|opera mini/i.test(ua)
-  ) {
+  // iPadOS
+  if (/iPad/i.test(ua)) {
     return true;
   }
 
   // iPadOS 13+ mimics a desktop device
   // so a check on touchscreen support is needed
-  const isAppleDesktop = /Macintosh/.test(ua);
-  if (isAppleDesktop && "ontouchend" in document) {
+  if (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1) {
     return true;
   }
-  const oldMobileRegex =
-    /nokia|symbian|palm|windows ce|blackberry|meego|mobile.+firefox/i;
-  return oldMobileRegex.test(ua);
+
+  // Android devices
+  if (/Android/i.test(ua)) {
+    return true;
+  }
+
+  // Other mobile devices
+  if (
+    /iphone|ipod|mobile|blackberry|iemobile|opera mini|tablet|playbook|silk|nokia|symbian|palm|windows ce|meego/i.test(
+      ua
+    )
+  ) {
+    return true;
+  }
+
+  // Fallback for devices identified as mobile
+  if (navigator.userAgentData?.mobile === true) {
+    return true;
+  }
+  return false;
 }
 /**
  * @returns {boolean}
